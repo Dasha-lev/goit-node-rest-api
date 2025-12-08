@@ -3,6 +3,7 @@ import morgan from "morgan";
 import cors from "cors";
 
 import contactsRouter from "./routes/contactsRouter.js";
+import { connectDB } from "./db.js";
 
 const app = express();
 
@@ -21,8 +22,14 @@ app.use((err, req, res, next) => {
   res.status(status).json({ message });
 });
 
-
 const PORT = 3000;
-app.listen(PORT, () => {
-  console.log(`Server is running. Use our API on port: ${PORT}`);
-});
+
+const start = async () => {
+  await connectDB(); 
+
+  app.listen(PORT, () => {
+    console.log(`Server is running. Use our API on port: ${PORT}`);
+  });
+};
+
+start();
