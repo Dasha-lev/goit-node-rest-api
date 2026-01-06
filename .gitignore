@@ -1,3 +1,11 @@
+<<<<<<< HEAD
 node_modules/
 .env
 dist/
+=======
+.env
+>>>>>>> 010380f (Add user avatar)
+
+.DS_Store
+db.sqlite
+public/.DS_Store
