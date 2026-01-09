@@ -1,15 +1,12 @@
 import express from "express";
-import morgan from "morgan";
-import cors from "cors";
-
+import authRouter from "./routes/auth.js";
 import contactsRouter from "./routes/contactsRouter.js";
 
 const app = express();
 
-app.use(morgan("tiny"));
-app.use(cors());
 app.use(express.json());
 
+app.use("/api/auth", authRouter);
 app.use("/api/contacts", contactsRouter);
 
 app.use((_, res) => {
@@ -21,8 +18,6 @@ app.use((err, req, res, next) => {
   res.status(status).json({ message });
 });
 
-
-const PORT = 3000;
-app.listen(PORT, () => {
-  console.log(`Server is running. Use our API on port: ${PORT}`);
+app.listen(3000, () => {
+  console.log("Server is running. Use our API on port: 3000");
 });
