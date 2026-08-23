@@ -1,70 +1,51 @@
-import fs from "fs/promises";
-import path from "path";
+import { Contact } from "../models/contacts.js";
 
-const contactsPath = path.resolve("db", "contacts.json");
-
-async function listContacts() {
-  try {
-    const data = await fs.readFile(contactsPath, "utf-8");
-    return JSON.parse(data);
-  } catch (error) {
-    return [];
-  }
+async function listContacts(ownerId, limit, offset, favorite) {
+  const whereCondition = favorite !== null ? { favorite } : {};
+  return Contact.findAll({
+    where: {
+      ...whereCondition,
+      owner: ownerId,
+    },
+    limit,
+    offset,
+  });
 }
 
 async function getContactById(contactId) {
-  const contacts = await listContacts();
-  const contact = contacts.find((item) => item.id === contactId);
-  return contact || null;
+  return Contact.findByPk(contactId);
 }
 
-async function removeContact(contactId) {
-  const contacts = await listContacts();
-  const index = contacts.findIndex((item) => item.id === contactId);
-
-  if (index === -1) {
-    return null;
-  }
-
-  const [removedContact] = contacts.splice(index, 1);
-
-  await fs.writeFile(contactsPath, JSON.stringify(contacts, null, 2));
-
-  return removedContact;
+async function removeContact(contactId, ownerId) {
+  const contact = await Contact.findOne({
+    where: { id: contactId, owner: ownerId },
+  });
+  if (!contact) return null;
+  await contact.destroy();
+  return contact;
 }
 
 async function addContact(body) {
-  const contacts = await listContacts();
-
-  const newContact = {
-    id: Date.now().toString(),
-    ...body,
-  };
-
-  const updatedContacts = [...contacts, newContact];
-
-  await fs.writeFile(contactsPath, JSON.stringify(updatedContacts, null, 2));
-
-  return newContact;
+  return await Contact.build(body).save();
 }
 
-async function updateContact(contactId, updatedData) {
-  const contacts = await listContacts();
-  const index = contacts.findIndex((item) => item.id === contactId);
-
-  if (index === -1) {
-    return null;
-  }
-
-  contacts[index] = {
-    ...contacts[index],
-    ...updatedData,
-  };
-
-  await fs.writeFile(contactsPath, JSON.stringify(contacts, null, 2));
-
-  return contacts[index];
+async function updateContact(contactId, body, ownerId) {
+  const contact = await Contact.findOne({
+    where: { id: contactId, owner: ownerId },
+  });
+  if (!contact) return null;
+  return await contact.update(body);
 }
 
+async function updateStatusContact(contactId, body, ownerId) {
+  return await updateContact(contactId, body, ownerId);
+}
 
-export default { listContacts, getContactById, removeContact, addContact, updateContact };
+export default {
+  listContacts,
+  getContactById,
+  addContact,
+  removeContact,
+  updateContact,
+  updateStatusContact,
+};

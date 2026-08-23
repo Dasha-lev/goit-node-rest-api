@@ -1,5 +1,4 @@
 import express from "express";
-
 import {
   getAllContacts,
   getOneContact,
@@ -8,19 +7,44 @@ import {
   updateContact,
   updateStatusContact,
 } from "../controllers/contactsControllers.js";
+import validateBody from "../middlewares/validateBody.js";
+import validateParam from "../middlewares/validateParam.js";
+import validateToken from "../middlewares/validateToken.js";
+import {
+  createContactSchema,
+  updateContactSchema,
+  updateContactFavoriteSchema,
+} from "../schemas/contactsSchemas.js";
 
 const contactsRouter = express.Router();
 
-contactsRouter.use(auth);
+contactsRouter.get("/", validateToken, getAllContacts);
 
-contactsRouter.get("/", getAllContacts);
+contactsRouter.get("/:id", validateToken, validateParam, getOneContact);
 
-contactsRouter.get("/:id", getOneContact);
+contactsRouter.delete("/:id", validateToken, validateParam, deleteContact);
 
-contactsRouter.delete("/:id", deleteContact);
+contactsRouter.post(
+  "/",
+  validateToken,
+  validateBody(createContactSchema),
+  createContact
+);
 
-contactsRouter.post("/", validateBody(createContactSchema), createContact);
+contactsRouter.put(
+  "/:id",
+  validateToken,
+  validateParam,
+  validateBody(updateContactSchema),
+  updateContact
+);
 
-contactsRouter.put("/:id", updateContact);
+contactsRouter.patch(
+  "/:id/favorite",
+  validateToken,
+  validateParam,
+  validateBody(updateContactFavoriteSchema),
+  updateStatusContact
+);
 
 export default contactsRouter;
